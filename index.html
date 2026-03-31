@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>NutriChef - å¥åº·èå®æ­éèæçé£è­</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>ð¥</text></svg>">
+<meta name="theme-color" content="#2ecc71">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+<style>
+:root {
+  --bg: #f8faf8;
+  --bg-card: #ffffff;
+  --bg-nav: rgba(255,255,255,0.92);
+  --accent: #2ecc71;
+  --accent-dark: #27ae60;
+  --accent-light: #a8e6cf;
+  --accent-bg: rgba(46,204,113,0.08);
+  --orange: #f39c12;
+  --orange-bg: rgba(243,156,18,0.1);
+  --red: #e74c3c;
+  --red-bg: rgba(231,76,60,0.08);
+  --blue: #3498db;
+  --blue-bg: rgba(52,152,219,0.08);
+  --purple: #9b59b6;
+  --purple-bg: rgba(155,89,182,0.08);
+  --text: #2c3e50;
+  --text-secondary: #7f8c8d;
+  --text-dim: #bdc3c7;
+  --border: #ecf0f1;
+  --shadow: 0 2px 12px rgba(0,0,0,0.06);
+  --shadow-lg: 0 8px 30px rgba(0,0,0,0.1);
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+.app { max-width: 480px; margin: 0 auto; min-height: 100vh; position: relative; padding-bottom: 80px; }
+
+/* Animations */
+@keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+@keyframes slideUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+@keyframes scaleIn { from{opacity:0;transform:scale(0.95)} to{opacity:1;transform:scale(1)} }
+@keyframes spin { to{transform:rotate(360deg)} }
+@keyframes shimmer { 0%{background-position:-200px 0} 100%{background-position:calc(200px + 100%) 0} }
+.fade-in { animation: fadeIn 0.35s ease; }
+.slide-up { animation: slideUp 0.4s ease; }
+.scale-in { animation: scaleIn 0.3s ease; }
+
+/* Skeleton loader */
+.skeleton {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200px 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: 8px;
+}
+
+/* Header */
+.header {
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg-nav);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  position: sticky; top: 0; z-index: 100;
+  border-bottom: 1px solid var(--border);
+}
+.header-left { display: flex; align-items: center; gap: 12px; }
+.back-btn {
+  background: none; border: none; color: var(--text-secondary);
+  font-size: 22px; cursor: pointer; padding: 4px;
+  display: flex; align-items: center;
+}
+.header-title { font-size: 17px; font-weight: 700; }
+.header-title span { color: var(--accent); }
+.header-icon { font-size: 20px; cursor: pointer; padding: 4px; }
+
+/* Bottom Nav */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 480px;
+  display: flex; background: var(--bg-nav);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  z-index: 100; padding: 6px 0 env(safe-area-inset-bottom, 8px);
+}
+.nav-item {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; gap: 2px;
+  padding: 8px 4px; cursor: pointer;
+  color: var(--text-dim); font-size: 10px;
+  transition: color 0.2s; border: none; background: none;
+  font-family: inherit;
+}
+.nav-item.active { color: var(--accent); }
+.nav-item .nav-icon { font-size: 22px; }
+.nav-item .nav-label { font-weight: 600; }
+
+/* Page common */
+.page { padding: 16px 20px; }
+
+/* Home */
+.greeting { margin-bottom: 20px; }
+.greeting h1 { font-size: 26px; font-weight: 800; line-height: 1.4; }
+.greeting h1 span { color: var(--accent); }
+.greeting p { color: var(--text-secondary); font-size: 14px; margin-top: 4px; }
+
+.daily-summary {
+  background: linear-gradient(135deg, #2ecc71, #27ae60);
+  border-radius: var(--radius);
+  padding: 20px;
+  color: white;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 15px rgba(46,204,113,0.3);
+}
+.daily-summary h3 { font-size: 13px; opacity: 0.85; margin-bottom: 12px; font-weight: 600; }
+.calorie-row { display: flex; align-items: baseline; gap: 6px; margin-bottom: 14px; }
+.calorie-num { font-size: 36px; font-weight: 800; }
+.calorie-unit { font-size: 14px; opacity: 0.8; }
+.calorie-target { font-size: 13px; opacity: 0.7; }
+.macro-row { display: flex; gap: 12px; }
+.macro-item { flex: 1; background: rgba(255,255,255,0.15); border-radius: 10px; padding: 10px; text-align: center; }
+.macro-val { font-size: 18px; font-weight: 700; }
+.macro-label { font-size: 11px; opacity: 0.8; margin-top: 2px; }
+.progress-bar { height: 6px; background: rgba(255,255,255,0.2); border-radius: 3px; margin: 10px 0 4px; overflow: hidden; }
+.progress-fill { height: 100%; background: white; border-radius: 3px; transition: width 0.5s ease; }
+
+.section-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin: 24px 0 14px;
+}
+.section-title { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.section-more { font-size: 13px; color: var(--accent); cursor: pointer; font-weight: 600; border: none; background: none; }
+
+/* Quick Actions */
+.quick-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 8px; }
+.quick-card {
+  background: var(--bg-card); border-radius: var(--radius);
+  padding: 18px 16px; cursor: pointer;
+  border: 1px solid var(--border);
+  transition: all 0.2s; text-align: left;
+}
+.quick-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.quick-card:active { transform: scale(0.98); }
+.quick-card .qc-icon { font-size: 30px; margin-bottom: 10px; }
+.quick-card .qc-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+.quick-card .qc-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+
+/* Category scroll */
+.cat-scroll { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
+.cat-scroll::-webkit-scrollbar { display: none; }
+.cat-chip {
+  flex-shrink: 0; scroll-snap-align: start;
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 25px; padding: 10px 18px;
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  transition: all 0.2s; display: flex; align-items: center; gap: 6px;
+  white-space: nowrap;
+}
+.cat-chip:hover, .cat-chip.active { background: var(--accent); color: white; border-color: var(--accent); }
+
+/* Recipe Cards */
+.recipe-scroll { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 10px; -webkit-overflow-scrolling: touch; }
+.recipe-scroll::-webkit-scrollbar { display: none; }
+.recipe-card {
+  flex-shrink: 0; width: 200px; scroll-snap-align: start;
+  background: var(--bg-card); border-radius: var(--radius);
+  overflow: hidden; cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: all 0.2s;
+}
+.recipe-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+.recipe-card img {
+  width: 100%; height: 140px; object-fit: cover;
+  display: block; background: var(--border);
+}
+.recipe-card .rc-body { padding: 12px; }
+.recipe-card .rc-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.recipe-card .rc-tag { font-size: 11px; color: var(--accent); font-weight: 600; }
+
+/* Recipe Grid */
+.recipe-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.recipe-grid-card {
+  background: var(--bg-card); border-radius: var(--radius);
+  overflow: hidden; cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: all 0.2s;
+}
+.recipe-grid-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.recipe-grid-card img { width: 100%; height: 120px; object-fit: cover; display: block; background: var(--border); }
+.recipe-grid-card .rgc-body { padding: 10px 12px; }
+.recipe-grid-card .rgc-title { font-size: 13px; font-weight: 700; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.recipe-grid-card .rgc-cat { font-size: 11px; color: var(--text-secondary); margin-top: 4px; }
+
+/* Search */
+.search-box {
+  display: flex; gap: 10px; margin-bottom: 16px;
+}
+.search-input {
+  flex: 1; background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 12px 16px;
+  font-size: 15px; outline: none; color: var(--text);
+  font-family: inherit;
+}
+.search-input:focus { border-color: var(--accent); }
+.search-input::placeholder { color: var(--text-dim); }
+.search-btn {
+  background: var(--accent); border: none; border-radius: 12px;
+  color: white; padding: 0 18px; font-size: 18px;
+  cursor: pointer; transition: all 0.2s;
+}
+.search-btn:hover { background: var(--accent-dark); }
+
+/* Ingredient input */
+.ingredient-area {
+  background: var(--bg-card); border-radius: var(--radius);
+  padding: 20px; border: 1px solid var(--border);
+  margin-bottom: 16px;
+}
+.ingredient-area h3 { font-size: 16px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+.ingredient-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; min-height: 36px; }
+.ing-tag {
+  background: var(--accent-bg); color: var(--accent-dark);
+  border: 1px solid var(--accent-light);
+  border-radius: 20px; padding: 6px 12px 6px 14px;
+  font-size: 13px; font-weight: 600;
+  display: flex; align-items: center; gap: 6px;
+  animation: scaleIn 0.2s ease;
+}
+.ing-tag button {
+  background: none; border: none; color: var(--accent);
+  font-size: 16px; cursor: pointer; padding: 0; line-height: 1;
+}
+.ing-input-row { display: flex; gap: 8px; }
+.ing-input {
+  flex: 1; background: var(--bg); border: 1px solid var(--border);
+  border-radius: 10px; padding: 10px 14px;
+  font-size: 14px; outline: none; font-family: inherit;
+}
+.ing-input:focus { border-color: var(--accent); }
+.ing-add-btn {
+  background: var(--accent); border: none; border-radius: 10px;
+  color: white; padding: 10px 16px; font-size: 14px;
+  font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+.common-ings { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.common-ing {
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 12px;
+  font-size: 12px; cursor: pointer; transition: all 0.2s;
+}
+.common-ing:hover { border-color: var(--accent); background: var(--accent-bg); }
+
+/* Recipe Detail */
+.detail-hero { position: relative; }
+.detail-hero img { width: 100%; height: 260px; object-fit: cover; }
+.detail-hero .overlay {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  background: linear-gradient(transparent, rgba(0,0,0,0.7));
+  padding: 40px 20px 16px;
+  color: white;
+}
+.detail-hero .overlay h1 { font-size: 22px; font-weight: 800; line-height: 1.3; }
+.detail-hero .overlay .tags { display: flex; gap: 8px; margin-top: 8px; }
+.detail-hero .overlay .tag {
+  background: rgba(255,255,255,0.2); backdrop-filter: blur(4px);
+  border-radius: 8px; padding: 4px 10px; font-size: 12px;
+}
+.detail-section { padding: 20px; }
+.detail-section h2 { font-size: 17px; font-weight: 700; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+.ingredient-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ingredient-item {
+  background: var(--accent-bg); border-radius: 10px;
+  padding: 10px 14px; font-size: 13px;
+  display: flex; align-items: center; gap: 8px;
+}
+.ingredient-item::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+.step-list { display: flex; flex-direction: column; gap: 14px; }
+.step-item { display: flex; gap: 14px; }
+.step-num {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--accent); color: white;
+  font-size: 13px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; margin-top: 2px;
+}
+.step-text { font-size: 14px; line-height: 1.7; flex: 1; }
+.nutrition-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.nut-card {
+  background: var(--bg); border-radius: 12px;
+  padding: 14px 10px; text-align: center;
+}
+.nut-val { font-size: 20px; font-weight: 800; color: var(--accent); }
+.nut-label { font-size: 11px; color: var(--text-secondary); margin-top: 4px; }
+.video-link {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--red-bg); border-radius: 12px;
+  padding: 14px 18px; margin-top: 10px; cursor: pointer;
+  text-decoration: none; color: var(--text);
+  transition: all 0.2s;
+}
+.video-link:hover { transform: translateY(-1px); }
+.video-link .yt-icon { font-size: 28px; }
+.video-link .yt-text { font-size: 14px; font-weight: 600; }
+
+/* Health Profile */
+.profile-card {
+  background: var(--bg-card); border-radius: var(--radius);
+  padding: 20px; border: 1px solid var(--border);
+  margin-bottom: 14px;
+}
+.profile-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+.profile-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.profile-opt {
+  padding: 8px 16px; border-radius: 20px;
+  border: 1.5px solid var(--border); background: var(--bg);
+  font-size: 13px; cursor: pointer; transition: all 0.2s;
+  font-weight: 500;
+}
+.profile-opt:hover { border-color: var(--accent); }
+.profile-opt.selected { background: var(--accent); color: white; border-color: var(--accent); }
+.profile-form-row { display: flex; gap: 10px; margin-bottom: 10px; }
+.profile-form-row label { font-size: 13px; color: var(--text-secondary); min-width: 60px; display: flex; align-items: center; }
+.profile-form-row input, .profile-form-row select {
+  flex: 1; padding: 10px 14px; border: 1px solid var(--border);
+  border-radius: 10px; font-size: 14px; outline: none;
+  background: var(--bg); font-family: inherit;
+}
+.profile-form-row input:focus, .profile-form-row select:focus { border-color: var(--accent); }
+.save-profile-btn {
+  width: 100%; padding: 14px; border-radius: 12px;
+  background: var(--accent); border: none; color: white;
+  font-size: 15px; font-weight: 700; cursor: pointer;
+  margin-top: 10px; transition: all 0.2s;
+}
+.save-profile-btn:hover { background: var(--accent-dark); }
+
+/* Recommend cards */
+.recommend-card {
+  background: var(--bg-card); border-radius: var(--radius);
+  overflow: hidden; margin-bottom: 14px;
+  box-shadow: var(--shadow); cursor: pointer;
+  transition: all 0.2s;
+}
+.recommend-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.recommend-card .rc-top { display: flex; }
+.recommend-card img { width: 110px; height: 110px; object-fit: cover; flex-shrink: 0; }
+.recommend-card .rc-info { padding: 12px 14px; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.recommend-card .rc-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+.recommend-card .rc-reason { font-size: 12px; color: var(--accent); font-weight: 600; margin-bottom: 6px; }
+.recommend-card .rc-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Nutrition Tracker */
+.tracker-card {
+  background: var(--bg-card); border-radius: var(--radius);
+  padding: 16px; border: 1px solid var(--border);
+  margin-bottom: 12px;
+}
+.tracker-card h3 { font-size: 14px; font-weight: 700; margin-bottom: 10px; }
+.logged-meal {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+}
+.logged-meal:last-child { border-bottom: none; }
+.logged-meal .lm-name { font-size: 14px; font-weight: 600; }
+.logged-meal .lm-cal { font-size: 13px; color: var(--accent); font-weight: 700; }
+.logged-meal .lm-time { font-size: 11px; color: var(--text-secondary); }
+.log-meal-btn {
+  width: 100%; padding: 14px; border-radius: 12px;
+  background: var(--accent-bg); border: 2px dashed var(--accent);
+  color: var(--accent-dark); font-size: 14px; font-weight: 600;
+  cursor: pointer; margin-top: 12px;
+  transition: all 0.2s;
+}
+.log-meal-btn:hover { background: var(--accent); color: white; border-style: solid; }
+
+/* Modal */
+.modal-overlay {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.5); z-index: 200;
+  display: flex; align-items: flex-end; justify-content: center;
+  animation: fadeIn 0.2s ease;
+}
+.modal {
+  background: var(--bg-card); border-radius: 20px 20px 0 0;
+  width: 100%; max-width: 480px;
+  max-height: 80vh; overflow-y: auto;
+  padding: 20px; animation: slideUp 0.3s ease;
+}
+.modal h2 { font-size: 18px; font-weight: 700; margin-bottom: 16px; text-align: center; }
+.modal-close { text-align: right; }
+.modal-close button {
+  background: none; border: none; font-size: 24px;
+  color: var(--text-secondary); cursor: pointer;
+}
+
+/* Loading */
+.loading-spinner {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; padding: 40px;
+  color: var(--text-secondary); gap: 12px;
+}
+.spinner {
+  width: 32px; height: 32px; border: 3px solid var(--border);
+  border-top-color: var(--accent); border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+/* Empty state */
+.empty-state {
+  text-align: center; padding: 40px 20px;
+  color: var(--text-secondary);
+}
+.empty-state .es-icon { font-size: 48px; margin-bottom: 12px; }
+.empty-state .es-text { font-size: 14px; line-height: 1.6; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 0; height: 0; }
+
+/* Responsive touch */
+@media (hover: none) {
+  .quick-card:hover, .recipe-card:hover, .recommend-card:hover { transform: none; box-shadow: var(--shadow); }
+  .quick-card:active { transform: scale(0.97); }
+  .recipe-card:active { transform: scale(0.98); }
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback, useMemo } = React;
+
+// ============ API HELPERS ============
+const MEALDB_BASE = 'https://www.themealdb.com/api/json/v1/1';
+
+const api = {
+  // TheMealDB
+  categories: () => fetch(`${MEALDB_BASE}/categories.php`).then(r => r.json()),
+  randomMeal: () => fetch(`${MEALDB_BASE}/random.php`).then(r => r.json()),
+  searchMeal: (q) => fetch(`${MEALDB_BASE}/search.php?s=${encodeURIComponent(q)}`).then(r => r.json()),
+  mealById: (id) => fetch(`${MEALDB_BASE}/lookup.php?i=${id}`).then(r => r.json()),
+  mealsByCategory: (cat) => fetch(`${MEALDB_BASE}/filter.php?c=${encodeURIComponent(cat)}`).then(r => r.json()),
+  mealsByIngredient: (ing) => fetch(`${MEALDB_BASE}/filter.php?i=${encodeURIComponent(ing)}`).then(r => r.json()),
+  mealsByArea: (area) => fetch(`${MEALDB_BASE}/filter.php?a=${encodeURIComponent(area)}`).then(r => r.json()),
+  listAreas: () => fetch(`${MEALDB_BASE}/list.php?a=list`).then(r => r.json()),
+  listIngredients: () => fetch(`${MEALDB_BASE}/list.php?i=list`).then(r => r.json()),
+};
+
+// ============ NUTRITION ESTIMATION ============
+const estimateNutrition = (meal) => {
+  if (!meal) return { calories: 0, protein: 0, carbs: 0, fat: 0 };
+  const ingredients = [];
+  for (let i = 1; i <= 20; i++) {
+    const ing = meal[`strIngredient${i}`];
+    if (ing && ing.trim()) ingredients.push(ing.trim().toLowerCase());
+  }
+  const count = ingredients.length || 1;
+  let cal = 250 + count * 35;
+  let protein = 8 + count * 2.5;
+  let carbs = 20 + count * 4;
+  let fat = 6 + count * 2;
+  const cat = (meal.strCategory || '').toLowerCase();
+  if (cat.includes('chicken') || cat.includes('beef') || cat.includes('pork') || cat.includes('lamb') || cat.includes('seafood')) {
+    protein += 15; cal += 80;
+  }
+  if (cat.includes('vegetarian') || cat.includes('vegan')) {
+    fat -= 5; cal -= 60; carbs += 10;
+  }
+  if (cat.includes('dessert') || cat.includes('pastry')) {
+    carbs += 25; fat += 10; cal += 120;
+  }
+  if (cat.includes('pasta') || cat.includes('side')) {
+    carbs += 20; cal += 50;
+  }
+  return {
+    calories: Math.round(Math.max(cal, 100)),
+    protein: Math.round(Math.max(protein, 3)),
+    carbs: Math.round(Math.max(carbs, 5)),
+    fat: Math.round(Math.max(fat, 2))
+  };
+};
+
+// ============ HEALTH RECOMMENDATION LOGIC ============
+const HEALTH_GOALS = [
+  { id: 'lose_weight', label: 'æ¸èç¦èº«', icon: 'ð', color: 'var(--orange)' },
+  { id: 'gain_muscle', label: 'å¢èå¢é', icon: 'ðª', color: 'var(--blue)' },
+  { id: 'lower_sugar', label: 'æ§å¶è¡ç³', icon: 'ð©¸', color: 'var(--red)' },
+  { id: 'heart_health', label: 'å¿è¡ç®¡ä¿å¥', icon: 'â¤ï¸', color: 'var(--red)' },
+  { id: 'anti_damp', label: 'ç¥æ¿èª¿ç', icon: 'ð§', color: 'var(--blue)' },
+  { id: 'gut_health', label: 'è¸èä¿å¥', icon: 'ð«', color: 'var(--purple)' },
+  { id: 'energy', label: 'æåç²¾å', icon: 'â¡', color: 'var(--orange)' },
+  { id: 'skin', label: 'é¤é¡ç¾å®¹', icon: 'â¨', color: 'var(--purple)' },
+];
+
+const GOAL_CATEGORIES = {
+  lose_weight: { prefer: ['Chicken','Seafood','Vegetarian','Vegan','Salad'], avoid: ['Dessert','Pasta','Pastry'], reason: 'é«èç½ä½èï¼å¹«å©æ¸è' },
+  gain_muscle: { prefer: ['Chicken','Beef','Lamb','Pork','Pasta'], avoid: ['Dessert'], reason: 'å¯å«èç½è³ªï¼é©åå¢è' },
+  lower_sugar: { prefer: ['Seafood','Vegetarian','Chicken','Vegan','Salad'], avoid: ['Dessert','Pastry','Pasta','Starter'], reason: 'ä½ GI é£æï¼ç©©å®è¡ç³' },
+  heart_health: { prefer: ['Seafood','Vegetarian','Vegan','Salad'], avoid: ['Dessert','Pork','Pastry'], reason: 'å¯å« Omega-3ï¼è­·å¿è¡ç®¡' },
+  anti_damp: { prefer: ['Vegetarian','Seafood','Chicken','Vegan'], avoid: ['Dessert','Pastry'], reason: 'æ¸æ·¡é£æï¼æå©ç¥æ¿' },
+  gut_health: { prefer: ['Vegetarian','Vegan','Seafood','Salad'], avoid: ['Dessert','Pastry'], reason: 'å¯å«è³é£çºç¶­ï¼å©æ¶å' },
+  energy: { prefer: ['Chicken','Beef','Pasta','Breakfast','Seafood'], avoid: [], reason: 'åè¡¡çé¤ï¼è£åè½é' },
+  skin: { prefer: ['Seafood','Vegetarian','Vegan','Salad'], avoid: ['Dessert','Pastry'], reason: 'å¯å«ç¶­çç´ èææ°§åç©' },
+};
+
+const CATEGORY_ZH = {
+  'Beef':'çè', 'Chicken':'éè', 'Dessert':'çé»', 'Lamb':'ç¾è',
+  'Miscellaneous':'å¶ä»', 'Pasta':'ç¾©å¤§å©éºµ', 'Pork':'è±¬è',
+  'Seafood':'æµ·é®®', 'Side':'éè', 'Starter':'åè',
+  'Vegan':'ç´ç´ ', 'Vegetarian':'ç´ é£', 'Breakfast':'æ©é¤',
+  'Goat':'å±±ç¾è',
+};
+const CATEGORY_EMOJI = {
+  'Beef':'ð¥©', 'Chicken':'ð', 'Dessert':'ð°', 'Lamb':'ð',
+  'Miscellaneous':'ð½ï¸', 'Pasta':'ð', 'Pork':'ð·',
+  'Seafood':'ð¦', 'Side':'ð¥', 'Starter':'ð¥',
+  'Vegan':'ð±', 'Vegetarian':'ð¥¬', 'Breakfast':'ð³',
+  'Goat':'ð',
+};
+
+// ============ STORAGE ============
+const storage = {
+  get: (key, def) => { try { const v = localStorage.getItem('nutrichef_' + key); return v ? JSON.parse(v) : def; } catch { return def; } },
+  set: (key, val) => { try { localStorage.setItem('nutrichef_' + key, JSON.stringify(val)); } catch {} },
+};
+
+// ============ COMMON INGREDIENTS ============
+const COMMON_INGREDIENTS = [
+  'éè Chicken', 'çè Beef', 'è±¬è Pork', 'é®­é­ Salmon',
+  'éè Egg', 'æ´è¥ Onion', 'å¤§è Garlic', 'çªè Tomato',
+  'é¦¬é´è¯ Potato', 'è¡è¿è Carrot', 'è±æ¤°è Broccoli', 'è è Spinach',
+  'èµ·å¸ Cheese', 'å¥¶æ²¹ Butter', 'æª¸æª¬ Lemon', 'ç±³é£¯ Rice',
+  'ç¾©å¤§å©éºµ Pasta', 'è±è Tofu', 'è¦ Shrimp', 'èè Mushroom',
+];
+
+// ============ EXTRACT INGREDIENTS ============
+const extractIngredients = (meal) => {
+  const list = [];
+  for (let i = 1; i <= 20; i++) {
+    const ing = meal[`strIngredient${i}`];
+    const measure = meal[`strMeasure${i}`];
+    if (ing && ing.trim()) {
+      list.push({ ingredient: ing.trim(), measure: (measure || '').trim() });
+    }
+  }
+  return list;
+};
+
+// ============ PARSE INSTRUCTIONS ============
+const parseInstructions = (text) => {
+  if (!text) return [];
+  return text.split(/\r?\n/).filter(s => s.trim().length > 3).map(s => s.replace(/^\d+[\.\)]\s*/, '').trim());
+};
+
+// ============ IMAGE ERROR HANDLER ============
+const handleImgError = (e) => {
+  e.target.style.background = 'linear-gradient(135deg, #a8e6cf, #dcedc1)';
+  e.target.style.display = 'flex';
+  e.target.alt = 'ð½ï¸';
+};
+
+// ============ MAIN APP ============
+function App() {
+  const [tab, setTab] = useState('home');
+  const [categories, setCategories] = useState([]);
+  const [featuredMeals, setFeaturedMeals] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  // Navigation history
+  const [viewStack, setViewStack] = useState([]);
+  const pushView = (view) => setViewStack(prev => [...prev, { tab, ...view }]);
+  const popView = () => {
+    if (viewStack.length > 0) {
+      const prev = viewStack[viewStack.length - 1];
+      setViewStack(vs => vs.slice(0, -1));
+      return prev;
+    }
+    return null;
+  };
+
+  // Recipe detail
+  const [detailMeal, setDetailMeal] = useState(null);
+  const [detailLoading, setDetailLoading] = useState(false);
+
+  // Profile
+  const [profile, setProfile] = useState(storage.get('profile', {
+    goals: [], gender: '', age: '', weight: '', height: '', targetCal: 2000
+  }));
+
+  // Nutrition tracking
+  const [loggedMeals, setLoggedMeals] = useState(storage.get('loggedMeals_' + new Date().toDateString(), []));
+
+  // Load initial data
+  useEffect(() => {
+    api.categories().then(d => {
+      if (d.categories) setCategories(d.categories);
+    }).catch(() => {});
+    loadFeatured();
+  }, []);
+
+  const loadFeatured = async () => {
+    try {
+      const promises = Array.from({length: 6}, () => api.randomMeal());
+      const results = await Promise.all(promises);
+      const meals = results.map(r => r.meals?.[0]).filter(Boolean);
+      const unique = [];
+      const seen = new Set();
+      for (const m of meals) {
+        if (!seen.has(m.idMeal)) { seen.add(m.idMeal); unique.push(m); }
+      }
+      setFeaturedMeals(unique);
+    } catch {}
+  };
+
+  const openDetail = async (mealId) => {
+    setDetailLoading(true);
+    try {
+      const d = await api.mealById(mealId);
+      if (d.meals?.[0]) setDetailMeal(d.meals[0]);
+    } catch {}
+    setDetailLoading(false);
+  };
+
+  const closeDetail = () => setDetailMeal(null);
+
+  const logMeal = (meal, nut) => {
+    const entry = {
+      id: Date.now(),
+      name: meal.strMeal,
+      calories: nut.calories,
+      protein: nut.protein,
+      carbs: nut.carbs,
+      fat: nut.fat,
+      time: new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' }),
+    };
+    const updated = [...loggedMeals, entry];
+    setLoggedMeals(updated);
+    storage.set('loggedMeals_' + new Date().toDateString(), updated);
+  };
+
+  const totalNut = useMemo(() => {
+    return loggedMeals.reduce((acc, m) => ({
+      calories: acc.calories + (m.calories || 0),
+      protein: acc.protein + (m.protein || 0),
+      carbs: acc.carbs + (m.carbs || 0),
+      fat: acc.fat + (m.fat || 0),
+    }), { calories: 0, protein: 0, carbs: 0, fat: 0 });
+  }, [loggedMeals]);
+
+  const targetCal = profile.targetCal || 2000;
+
+  // Render
+  return (
+    <div className="app">
+      {detailMeal && (
+        <RecipeDetail
+          meal={detailMeal}
+          onClose={closeDetail}
+          onLog={logMeal}
+          loggedMeals={loggedMeals}
+        />
+      )}
+      {detailLoading && (
+        <div style={{position:'fixed',top:0,left:0,right:0,bottom:0,background:'rgba(255,255,255,0.8)',zIndex:150,display:'flex',alignItems:'center',justifyContent:'center'}}>
+          <div className="loading-spinner"><div className="spinner"/><span>è¼å¥ä¸­...</span></div>
+        </div>
+      )}
+
+      {!detailMeal && tab === 'home' && (
+        <HomePage
+          categories={categories}
+          featuredMeals={featuredMeals}
+          totalNut={totalNut}
+          targetCal={targetCal}
+          profile={profile}
+          onOpenDetail={openDetail}
+          onRefresh={loadFeatured}
+          onGoTab={setTab}
+        />
+      )}
+      {!detailMeal && tab === 'explore' && (
+        <ExplorePage
+          categories={categories}
+          onOpenDetail={openDetail}
+        />
+      )}
+      {!detailMeal && tab === 'fridge' && (
+        <FridgePage onOpenDetail={openDetail} />
+      )}
+      {!detailMeal && tab === 'health' && (
+        <HealthPage
+          profile={profile}
+          setProfile={(p) => { setProfile(p); storage.set('profile', p); }}
+          categories={categories}
+          onOpenDetail={openDetail}
+        />
+      )}
+      {!detailMeal && tab === 'tracker' && (
+        <TrackerPage
+          loggedMeals={loggedMeals}
+          setLoggedMeals={(m) => { setLoggedMeals(m); storage.set('loggedMeals_' + new Date().toDateString(), m); }}
+          totalNut={totalNut}
+          targetCal={targetCal}
+          profile={profile}
+        />
+      )}
+
+      {!detailMeal && (
+        <div className="bottom-nav">
+          {[
+            { id: 'home', icon: 'ð ', label: 'é¦é ' },
+            { id: 'explore', icon: 'ð', label: 'æ¢ç´¢' },
+            { id: 'fridge', icon: 'ð§', label: 'éè' },
+            { id: 'health', icon: 'ðª', label: 'æ¨è¦' },
+            { id: 'tracker', icon: 'ð', label: 'è¿½è¹¤' },
+          ].map(n => (
+            <button key={n.id} className={`nav-item ${tab === n.id ? 'active' : ''}`} onClick={() => setTab(n.id)}>
+              <span className="nav-icon">{n.icon}</span>
+              <span className="nav-label">{n.label}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ============ HOME PAGE ============
+function HomePage({ categories, featuredMeals, totalNut, targetCal, profile, onOpenDetail, onRefresh, onGoTab }) {
+  const hour = new Date().getHours();
+  const greetTime = hour < 12 ? 'æ©å®' : hour < 18 ? 'åå®' : 'æå®';
+  const progress = Math.min((totalNut.calories / targetCal) * 100, 100);
+
+  return (
+    <div className="page fade-in">
+      <div className="greeting">
+        <h1>{greetTime}ï¼<span>åå¾å¥åº·</span></h1>
+        <p>ä»å¤©æ³ä¾é»ä»éº¼æçå¢ï¼</p>
+      </div>
+
+      <div className="daily-summary">
+        <h3>ð ä»æ¥çé¤æå</h3>
+        <div className="calorie-row">
+          <span className="calorie-num">{totalNut.calories}</span>
+          <span className="calorie-unit">kcal</span>
+          <span className="calorie-target">/ {targetCal} kcal</span>
+        </div>
+        <div className="progress-bar"><div className="progress-fill" style={{width: progress + '%'}}/></div>
+        <div style={{fontSize:11,opacity:0.7,marginBottom:10}}>å·²æå {Math.round(progress)}%</div>
+        <div className="macro-row">
+          <div className="macro-item">
+            <div className="macro-val">{totalNut.protein}g</div>
+            <div className="macro-label">èç½è³ª</div>
+          </div>
+          <div className="macro-item">
+            <div className="macro-val">{totalNut.carbs}g</div>
+            <div className="macro-label">ç¢³æ°´</div>
+          </div>
+          <div className="macro-item">
+            <div className="macro-val">{totalNut.fat}g</div>
+            <div className="macro-label">èèª</div>
+          </div>
+        </div>
+      </div>
+
+      <div className="quick-actions">
+        <div className="quick-card" onClick={() => onGoTab('fridge')}>
+          <div className="qc-icon">ð§</div>
+          <div className="qc-title">å°ç®±æä»éº¼ï¼</div>
+          <div className="qc-desc">è¼¸å¥é£æï¼æ¾å°é©åçé£è­</div>
+        </div>
+        <div className="quick-card" onClick={() => onGoTab('health')}>
+          <div className="qc-icon">ðª</div>
+          <div className="qc-title">é«è³ªæ¨è¦</div>
+          <div className="qc-desc">æ ¹æä½ çå¥åº·ç®æ¨æ¨è¦èå®</div>
+        </div>
+        <div className="quick-card" onClick={() => onGoTab('explore')}>
+          <div className="qc-icon">ð</div>
+          <div className="qc-title">æ¢ç´¢é£è­</div>
+          <div className="qc-desc">çè¦½ååç¾é£èåé¡</div>
+        </div>
+        <div className="quick-card" onClick={() => onGoTab('tracker')}>
+          <div className="qc-icon">ð</div>
+          <div className="qc-title">çé¤è¿½è¹¤</div>
+          <div className="qc-desc">è¨éé£²é£ï¼è¿½è¹¤æ¯æ¥çé¤</div>
+        </div>
+      </div>
+
+      <div className="section-header">
+        <div className="section-title">ð³ åé¡çè¦½</div>
+        <button className="section-more" onClick={() => onGoTab('explore')}>æ¥çå¨é¨</button>
+      </div>
+      <div className="cat-scroll">
+        {categories.slice(0, 10).map(c => (
+          <div key={c.idCategory} className="cat-chip" onClick={() => onGoTab('explore')}>
+            {CATEGORY_EMOJI[c.strCategory] || 'ð½ï¸'} {CATEGORY_ZH[c.strCategory] || c.strCategory}
+          </div>
+        ))}
+      </div>
+
+      <div className="section-header">
+        <div className="section-title">â¨ ä»æ¥æ¨è¦</div>
+        <button className="section-more" onClick={onRefresh}>æä¸æ¹</button>
+      </div>
+      <div className="recipe-scroll">
+        {featuredMeals.map(m => (
+          <div key={m.idMeal} className="recipe-card" onClick={() => onOpenDetail(m.idMeal)}>
+            <img src={m.strMealThumb + '/preview'} alt={m.strMeal} loading="lazy" onError={handleImgError}/>
+            <div className="rc-body">
+              <div className="rc-title">{m.strMeal}</div>
+              <div className="rc-tag">{CATEGORY_EMOJI[m.strCategory] || 'ð½ï¸'} {CATEGORY_ZH[m.strCategory] || m.strCategory || 'æç'}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ============ EXPLORE PAGE ============
+function ExplorePage({ categories, onOpenDetail }) {
+  const [selectedCat, setSelectedCat] = useState(null);
+  const [meals, setMeals] = useState([]);
+  const [searchQ, setSearchQ] = useState('');
+  const [searchResults, setSearchResults] = useState(null);
+  const [loading, setLoading] = useState(false);
+
+  const loadCategory = async (cat) => {
+    setSelectedCat(cat);
+    setSearchResults(null);
+    setLoading(true);
+    try {
+      const d = await api.mealsByCategory(cat);
+      setMeals(d.meals || []);
+    } catch { setMeals([]); }
+    setLoading(false);
+  };
+
+  const doSearch = async () => {
+    if (!searchQ.trim()) return;
+    setSelectedCat(null);
+    setLoading(true);
+    try {
+      const d = await api.searchMeal(searchQ.trim());
+      setSearchResults(d.meals || []);
+    } catch { setSearchResults([]); }
+    setLoading(false);
+  };
+
+  return (
+    <div className="fade-in">
+      <div className="header">
+        <div className="header-left">
+          <span className="header-title">ð æ¢ç´¢<span>é£è­</span></span>
+        </div>
+      </div>
+      <div className="page">
+        <div className="search-box">
+          <input className="search-input" placeholder="æå°é£è­åç¨± (è±æ)..." value={searchQ}
+            onChange={e => setSearchQ(e.target.value)}
+            onKeyDown={e => e.key === 'Enter' && doSearch()}
+          />
+          <button className="search-btn" onClick={doSearch}>ð</button>
+        </div>
+
+        <div className="cat-scroll" style={{marginBottom: 16}}>
+          {categories.map(c => (
+            <div key={c.idCategory}
+              className={`cat-chip ${selectedCat === c.strCategory ? 'active' : ''}`}
+              onClick={() => loadCategory(c.strCategory)}
+            >
+              {CATEGORY_EMOJI[c.strCategory] || 'ð½ï¸'} {CATEGORY_ZH[c.strCategory] || c.strCategory}
+            </div>
+          ))}
+        </div>
+
+        {loading && <div className="loading-spinner"><div className="spinner"/><span>æå°ä¸­...</span></div>}
+
+        {!loading && searchResults !== null && (
+          <>
+            <div className="section-title" style={{marginBottom:14}}>æå°çµæ ({searchResults.length})</div>
+            {searchResults.length === 0 && <div className="empty-state"><div className="es-icon">ð</div><div className="es-text">æ¾ä¸å°ç¸éé£è­ï¼è©¦è©¦å¶ä»ééµå­</div></div>}
+            <div className="recipe-grid">
+              {searchResults.map(m => (
+                <div key={m.idMeal} className="recipe-grid-card" onClick={() => onOpenDetail(m.idMeal)}>
+                  <img src={m.strMealThumb + '/preview'} alt={m.strMeal} loading="lazy" onError={handleImgError}/>
+                  <div className="rgc-body">
+                    <div className="rgc-title">{m.strMeal}</div>
+                    <div className="rgc-cat">{CATEGORY_ZH[m.strCategory] || m.strCategory}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+
+        {!loading && searchResults === null && selectedCat && (
+          <>
+            <div className="section-title" style={{marginBottom:14}}>
+              {CATEGORY_EMOJI[selectedCat]} {CATEGORY_ZH[selectedCat] || selectedCat} ({meals.length})
+            </div>
+            <div className="recipe-grid">
+              {meals.map(m => (
+                <div key={m.idMeal} className="recipe-grid-card" onClick={() => onOpenDetail(m.idMeal)}>
+                  <img src={m.strMealThumb + '/preview'} alt={m.strMeal} loading="lazy" onError={handleImgError}/>
+                  <div className="rgc-body">
+                    <div className="rgc-title">{m.strMeal}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+
+        {!loading && searchResults === null && !selectedCat && (
+          <div className="empty-state">
+            <div className="es-icon">ð</div>
+            <div className="es-text">é¸æä¸ååé¡ææå°é£è­åç¨±éå§æ¢ç´¢</div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ============ FRIDGE PAGE ============
+function FridgePage({ onOpenDetail }) {
+  const [ingredients, setIngredients] = useState(storage.get('fridge_ings', []));
+  const [inputVal, setInputVal] = useState('');
+  const [results, setResults] = useState(null);
+  const [loading, setLoading] = useState(false);
+
+  const addIngredient = (name) => {
+    const eng = name.includes(' ') ? name.split(' ').pop() : name;
+    if (!eng.trim()) return;
+    if (ingredients.find(i => i.toLowerCase() === eng.toLowerCase())) return;
+    const updated = [...ingredients, eng.trim()];
+    setIngredients(updated);
+    storage.set('fridge_ings', updated);
+    setInputVal('');
+  };
+
+  const removeIngredient = (idx) => {
+    const updated = ingredients.filter((_, i) => i !== idx);
+    setIngredients(updated);
+    storage.set('fridge_ings', updated);
+  };
+
+  const findRecipes = async () => {
+    if (ingredients.length === 0) return;
+    setLoading(true);
+    try {
+      const allResults = await Promise.all(
+        ingredients.map(ing => api.mealsByIngredient(ing).catch(() => ({ meals: null })))
+      );
+      const mealCounts = {};
+      const mealData = {};
+      allResults.forEach((d) => {
+        if (d.meals) {
+          d.meals.forEach(m => {
+            mealCounts[m.idMeal] = (mealCounts[m.idMeal] || 0) + 1;
+            mealData[m.idMeal] = m;
+          });
+        }
+      });
+      const sorted = Object.entries(mealCounts)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 20)
+        .map(([id, count]) => ({ ...mealData[id], matchCount: count }));
+      setResults(sorted);
+    } catch { setResults([]); }
+    setLoading(false);
+  };
+
+  return (
+    <div className="fade-in">
+      <div className="header">
+        <div className="header-left">
+          <span className="header-title">ð§ å°ç®±<span>éè</span></span>
+        </div>
+      </div>
+      <div className="page">
+        <div className="ingredient-area">
+          <h3>ð¥ ä½ çé£æ</h3>
+          <div className="ingredient-tags">
+            {ingredients.length === 0 && <span style={{color:'var(--text-dim)',fontSize:13}}>éæ²æå å¥é£æ...</span>}
+            {ingredients.map((ing, i) => (
+              <div key={i} className="ing-tag">
+                {ing}
+                <button onClick={() => removeIngredient(i)}>Ã</button>
+              </div>
+            ))}
+          </div>
+          <div className="ing-input-row">
+            <input className="ing-input" placeholder="è¼¸å¥é£æè±æå (å¦ chicken)..."
+              value={inputVal}
+              onChange={e => setInputVal(e.target.value)}
+              onKeyDown={e => { if (e.key === 'Enter') addIngredient(inputVal); }}
+            />
+            <button className="ing-add-btn" onClick={() => addIngredient(inputVal)}>å å¥</button>
+          </div>
+          <div className="common-ings">
+            {COMMON_INGREDIENTS.map((ing, i) => (
+              <div key={i} className="common-ing" onClick={() => addIngredient(ing)}>{ing.split(' ')[0]}</div>
+            ))}
+          </div>
+        </div>
+
+        <button className="save-profile-btn" onClick={findRecipes}
+          style={{background: ingredients.length === 0 ? 'var(--text-dim)' : 'var(--accent)', marginBottom: 20}}>
+          ð æå° {ingredients.length} ç¨®é£æå¯åçæç
+        </button>
+
+        {loading && <div className="loading-spinner"><div className="spinner"/><span>æå°ä¸­...</span></div>}
+
+        {!loading && results !== null && (
+          <>
+            <div className="section-title" style={{marginBottom:14}}>æ¾å° {results.length} éæç</div>
+            {results.length === 0 && <div className="empty-state"><div className="es-icon">ð</div><div className="es-text">æ¾ä¸å°å¹éçé£è­ï¼è©¦è©¦å å¥æ´å¤é£æ</div></div>}
+            {results.map(m => (
+              <div key={m.idMeal} className="recommend-card" onClick={() => onOpenDetail(m.idMeal)}>
+                <div className="rc-top">
+                  <img src={m.strMealThumb + '/preview'} alt={m.strMeal} onError={handleImgError}/>
+                  <div className="rc-info">
+                    <div className="rc-title">{m.strMeal}</div>
+                    <div className="rc-reason">å¹é {m.matchCount}/{ingredients.length} ç¨®é£æ</div>
+                    <div className="rc-desc">é»ææ¥çå®æ´é£è­èåæ³</div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ============ HEALTH PAGE ============
+function HealthPage({ profile, setProfile, categories, onOpenDetail }) {
+  const [showProfile, setShowProfile] = useState(!profile.goals || profile.goals.length === 0);
+  const [recommendations, setRecommendations] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [localProfile, setLocalProfile] = useState({...profile});
+
+  const toggleGoal = (goalId) => {
+    setLocalProfile(p => {
+      const goals = p.goals || [];
+      return { ...p, goals: goals.includes(goalId) ? goals.filter(g => g !== goalId) : [...goals, goalId] };
+    });
+  };
+
+  const saveProfile = () => {
+    setProfile(localProfile);
+    setShowProfile(false);
+    loadRecommendations(localProfile);
+  };
+
+  const loadRecommendations = async (prof) => {
+    if (!prof.goals || prof.goals.length === 0) return;
+    setLoading(true);
+    try {
+      const preferCats = new Set();
+      prof.goals.forEach(g => {
+        const gc = GOAL_CATEGORIES[g];
+        if (gc) gc.prefer.forEach(c => preferCats.add(c));
+      });
+      const catArr = [...preferCats].slice(0, 3);
+      const allMeals = await Promise.all(
+        catArr.map(c => api.mealsByCategory(c).catch(() => ({ meals: [] })))
+      );
+      const combined = [];
+      allMeals.forEach((d, idx) => {
+        if (d.meals) {
+          const shuffled = d.meals.sort(() => Math.random() - 0.5).slice(0, 5);
+          shuffled.forEach(m => combined.push({ ...m, fromCat: catArr[idx] }));
+        }
+      });
+      const shuffled = combined.sort(() => Math.random() - 0.5).slice(0, 15);
+      const detailed = await Promise.all(
+        shuffled.slice(0, 8).map(m => api.mealById(m.idMeal).then(d => ({
+          ...d.meals[0], fromCat: m.fromCat
+        })).catch(() => null))
+      );
+      setRecommendations(detailed.filter(Boolean));
+    } catch {}
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    if (profile.goals && profile.goals.length > 0 && !showProfile) {
+      loadRecommendations(profile);
+    }
+  }, []);
+
+  const getReasonForMeal = (meal) => {
+    for (const g of (profile.goals || [])) {
+      const gc = GOAL_CATEGORIES[g];
+      if (gc && gc.prefer.includes(meal.strCategory || meal.fromCat)) {
+        const goal = HEALTH_GOALS.find(h => h.id === g);
+        return `${goal?.icon || ''} ${goal?.label || ''} - ${gc.reason}`;
+      }
+    }
+    return 'ð½ï¸ åè¡¡çé¤æ¨è¦';
+  };
+
+  return (
+    <div className="fade-in">
+      <div className="header">
+        <div className="header-left">
+          <span className="header-title">ðª é«è³ª<span>æ¨è¦</span></span>
+        </div>
+        <button style={{background:'none',border:'none',fontSize:14,color:'var(--accent)',fontWeight:600,cursor:'pointer'}}
+          onClick={() => setShowProfile(!showProfile)}>
+          {showProfile ? 'éé' : 'âï¸ ç·¨è¾/'}
+        </button>
+      </div>
+      <div className="page">
+        {showProfile && (
+          <div className="slide-up">
+            <div className="profile-card">
+              <h3>ð¯ å¥åº·ç®æ¨ï¼å¯å¤é¸ï¼</h3>
+              <div className="profile-options">
+                {HEALTH_GOALS.map(g => (
+                  <div key={g.id}
+                    className={`profile-opt ${(localProfile.goals||[]).includes(g.id) ? 'selected' : ''}`}
+                    onClick={() => toggleGoal(g.id)}>
+                    {g.icon} {g.label}
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="profile-card">
+              <h3>ð åºæ¬è³æ</h3>
+              <div className="profile-form-row">
+                <label>æ§å¥</label>
+                <select value={localProfile.gender||''} onChange={e => setLocalProfile(p => ({...p, gender: e.target.value}))}>
+                  <option value="">è«é¸æ</option>
+                  <option value="male">ç·</option>
+                  <option value="female">å¥³</option>
+                </select>
+              </div>
+              <div className="profile-form-row">
+                <label>å¹´é½¡</label>
+                <input type="number" placeholder="25" value={localProfile.age||''} onChange={e => setLocalProfile(p => ({...p, age: e.target.value}))}/>
+              </div>
+              <div className="profile-form-row">
+                <label>èº«é«</label>
+                <input type="number" placeholder="170 cm" value={localProfile.height||''} onChange={e => setLocalProfile(p => ({...p, height: e.target.value}))}/>
+              </div>
+              <div className="profile-form-row">
+                <label>é«é</label>
+                <input type="number" placeholder="65 kg" value={localProfile.weight||''} onChange={e => setLocalProfile(p => ({...p, weight: e.target.value}))}/>
+              </div>
+              <div className="profile-form-row">
+                <label>ç®æ¨ç±é</label>
+                <input type="number" placeholder="2000 kcal" value={localProfile.targetCal||''} onChange={e => setLocalProfile(p => ({...p, targetCal: parseInt(e.target.value)||2000}))}/>
+              </div>
+            </div>
+            <button className="save-profile-btn" onClick={saveProfile}>
+              â å²å­ä¸¦åå¾æ¨è¦
+            </button>
+          </div>
+        )}
+
+        {!showProfile && (
+          <>
+            {profile.goals && profile.goals.length > 0 && (
+              <div style={{display:'flex',flexWrap:'wrap',gap:8,marginBottom:16}}>
+                {profile.goals.map(g => {
+                  const goal = HEALTH_GOALS.find(h => h.id === g);
+                  return goal ? (
+                    <span key={g} style={{background:'var(--accent-bg)',color:'var(--accent-dark)',borderRadius:20,padding:'6px 14px',fontSize:13,fontWeight:600}}>
+                      {goal.icon} {goal.label}
+                    </span>
+                  ) : null;
+                })}
+              </div>
+            )}
+
+            {loading && <div className="loading-spinner"><div className="spinner"/><span>æ­£å¨çºä½ æ¨è¦...</span></div>}
+
+            {!loading && recommendations.length > 0 && (
+              <>
+                <div className="section-title" style={{marginBottom:14}}>ð½ï¸ çºä½ æ¨è¦çæç</div>
+                {recommendations.map(m => {
+                  const nut = estimateNutrition(m);
+                  return (
+                    <div key={m.idMeal} className="recommend-card" onClick={() => onOpenDetail(m.idMeal)}>
+                      <div className="rc-top">
+                        <img src={m.strMealThumb + '/preview'} alt={m.strMeal} onError={handleImgError}/>
+                        <div className="rc-info">
+                          <div className="rc-title">{m.strMeal}</div>
+                          <div className="rc-reason">{getReasonForMeal(m)}</div>
+                          <div className="rc-desc">ç´ {nut.calories} kcal Â· èç½è³ª {nut.protein}g Â· ç¢³æ°´ {nut.carbs}g</div>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+                <button className="save-profile-btn" style={{marginTop:10}} onClick={() => loadRecommendations(profile)}>
+                  ð æä¸æ¹æ¨è¦
+                </button>
+              </>
+            )}
+
+            {!loading && recommendations.length === 0 && profile.goals?.length > 0 && (
+              <div className="empty-state">
+                <div className="es-icon">ð½ï¸</div>
+                <div className="es-text">æ­£å¨è¼å¥æ¨è¦èå®...</div>
+              </div>
+            )}
+
+            {(!profile.goals || profile.goals.length === 0) && (
+              <div className="empty-state">
+                <div className="es-icon">ð¯</div>
+                <div className="es-text">è«åè¨­å®ä½ çå¥åº·ç®æ¨<br/>è®æåçºä½ æ¨è¦é©åçèå®</div>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ============ TRACKER PAGE ============
+function TrackerPage({ loggedMeals, setLoggedMeals, totalNut, targetCal, profile }) {
+  const [showSearch, setShowSearch] = useState(false);
+  const [searchQ, setSearchQ] = useState('');
+  const [searchResults, setSearchResults] = useState([]);
+  const [searching, setSearching] = useState(false);
+
+  const progress = Math.min((totalNut.calories / targetCal) * 100, 100);
+  const remaining = Math.max(targetCal - totalNut.calories, 0);
+
+  const searchMeal = async () => {
+    if (!searchQ.trim()) return;
+    setSearching(true);
+    try {
+      const d = await api.searchMeal(searchQ.trim());
+      setSearchResults(d.meals || []);
+    } catch { setSearchResults([]); }
+    setSearching(false);
+  };
+
+  const quickLog = (meal) => {
+    const nut = estimateNutrition(meal);
+    const entry = {
+      id: Date.now(), name: meal.strMeal,
+      calories: nut.calories, protein: nut.protein,
+      carbs: nut.carbs, fat: nut.fat,
+      time: new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' }),
+    };
+    setLoggedMeals([...loggedMeals, entry]);
+    setShowSearch(false);
+    setSearchQ('');
+    setSearchResults([]);
+  };
+
+  const removeMeal = (id) => {
+    setLoggedMeals(loggedMeals.filter(m => m.id !== id));
+  };
+
+  const proteinTarget = profile.weight ? Math.round(parseFloat(profile.weight) * 1.6) : 80;
+  const carbTarget = Math.round(targetCal * 0.45 / 4);
+  const fatTarget = Math.round(targetCal * 0.25 / 9);
+
+  return (
+    <div className="fade-in">
+      <div className="header">
+        <div className="header-left">
+          <span className="header-title">ð çé¤<span>è¿½è¹¤</span></span>
+        </div>
+      </div>
+      <div className="page">
+        <div className="daily-summary" style={{background:'linear-gradient(135deg, #3498db, #2980b9)', boxShadow:'0 4px 15px rgba(52,152,219,0.3)'}}>
+          <h3>ð {new Date().toLocaleDateString('zh-TW', { month: 'long', day: 'numeric', weekday: 'long' })}</h3>
+          <div className="calorie-row">
+            <span className="calorie-num">{remaining}</span>
+            <span className="calorie-unit">kcal</span>
+            <span className="calorie-target">å©å¤å¯æå</span>
+          </div>
+          <div className="progress-bar"><div className="progress-fill" style={{width: progress + '%'}}/></div>
+          <div style={{fontSize:11,opacity:0.7,marginBottom:10}}>å·²æå {totalNut.calories} / {targetCal} kcal</div>
+          <div className="macro-row">
+            <div className="macro-item">
+              <div className="macro-val">{totalNut.protein}g</div>
+              <div className="macro-label">èç½è³ª / {proteinTarget}g</div>
+            </div>
+            <div className="macro-item">
+              <div className="macro-val">{totalNut.carbs}g</div>
+              <div className="macro-label">ç¢³æ°´ / {carbTarget}g</div>
+            </div>
+            <div className="macro-item">
+              <div className="macro-val">{totalNut.fat}g</div>
+              <div className="macro-label">èèª / {fatTarget}g</div>
+            </div>
+          </div>
+        </div>
+
+        <div className="tracker-card">
+          <h3>ð½ï¸ ä»æ¥é£²é£è¨é</h3>
+          {loggedMeals.length === 0 && (
+            <div style={{textAlign:'center',padding:20,color:'var(--text-dim)',fontSize:13}}>éæ²æè¨éä»å¤©çé£²é£</div>
+          )}
+          {loggedMeals.map(m => (
+            <div key={m.id} className="logged-meal">
+              <div>
+                <div className="lm-name">{m.name}</div>
+                <div className="lm-time">{m.time} Â· èç½è³ª{m.protein}g Â· ç¢³æ°´{m.carbs}g Â· èèª{m.fat}g</div>
+              </div>
+              <div style={{display:'flex',alignItems:'center',gap:10}}>
+                <div className="lm-cal">{m.calories} kcal</div>
+                <button style={{background:'none',border:'none',color:'var(--red)',fontSize:18,cursor:'pointer'}} onClick={() => removeMeal(m.id)}>Ã</button>
+              </div>
+            </div>
+          ))}
+          <button className="log-meal-btn" onClick={() => setShowSearch(true)}>
+            + è¨éä¸é¤
+          </button>
+        </div>
+
+        {/* Macro breakdown cards */}
+        <div className="section-title" style={{marginBottom:14}}>ð çé¤ç´ è©³æ</div>
+        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12}}>
+          {[
+            {label:'ç±é',val:totalNut.calories,target:targetCal,unit:'kcal',color:'var(--accent)',emoji:'ð¥'},
+            {label:'èç½è³ª',val:totalNut.protein,target:proteinTarget,unit:'g',color:'var(--blue)',emoji:'ðª'},
+            {label:'ç¢³æ°´ååç©',val:totalNut.carbs,target:carbTarget,unit:'g',color:'var(--orange)',emoji:'ð¾'},
+            {label:'èèª',val:totalNut.fat,target:fatTarget,unit:'g',color:'var(--purple)',emoji:'ð¥'},
+          ].map((item, i) => {
+            const pct = Math.min((item.val / item.target) * 100, 100);
+            return (
+              <div key={i} className="tracker-card" style={{marginBottom:0}}>
+                <div style={{fontSize:13,fontWeight:600,marginBottom:8}}>{item.emoji} {item.label}</div>
+                <div style={{fontSize:24,fontWeight:800,color:item.color}}>{item.val}<span style={{fontSize:13,fontWeight:500}}> {item.unit}</span></div>
+                <div className="progress-bar" style={{background:'var(--border)',marginTop:8}}>
+                  <div className="progress-fill" style={{width:pct+'%',background:item.color}}/>
+                </div>
+                <div style={{fontSize:11,color:'var(--text-secondary)',marginTop:4}}>{Math.round(pct)}% Â· ç®æ¨ {item.target}{item.unit}</div>
+              </div>
+            );
+          })}
+        </div>
+
+        {showSearch && (
+          <div className="modal-overlay" onClick={(e) => { if (e.target === e.currentTarget) setShowSearch(false); }}>
+            <div className="modal">
+              <div className="modal-close"><button onClick={() => setShowSearch(false)}>Ã</button></div>
+              <h2>è¨éé£²é£</h2>
+              <div className="search-box">
+                <input className="search-input" placeholder="æå°æçåç¨± (è±æ)..."
+                  value={searchQ} onChange={e => setSearchQ(e.target.value)}
+                  onKeyDown={e => e.key === 'Enter' && searchMeal()}
+                  autoFocus
+                />
+                <button className="search-btn" onClick={searchMeal}>ð</button>
+              </div>
+              {searching && <div className="loading-spinner"><div className="spinner"/></div>}
+              {searchResults.map(m => {
+                const nut = estimateNutrition(m);
+                return (
+                  <div key={m.idMeal} className="recommend-card" style={{marginBottom:10}} onClick={() => quickLog(m)}>
+                    <div className="rc-top">
+                      <img src={m.strMealThumb + '/preview'} alt={m.strMeal} style={{width:80,height:80}}/>
+                      <div className="rc-info">
+                        <div className="rc-title" style={{fontSize:14}}>{m.strMeal}</div>
+                        <div className="rc-reason">ç´ {nut.calories} kcal</div>
+                        <div className="rc-desc">é»æå å¥è¨é</div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ============ RECIPE DETAIL ============
+function RecipeDetail({ meal, onClose, onLog, loggedMeals }) {
+  const ingredients = extractIngredients(meal);
+  const steps = parseInstructions(meal.strInstructions);
+  const nut = estimateNutrition(meal);
+  const isLogged = loggedMeals.some(m => m.name === meal.strMeal);
+
+  return (
+    <div className="fade-in" style={{paddingBottom:30}}>
+      <div className="detail-hero">
+        <div style={{position:'absolute',top:14,left:14,zIndex:10}}>
+          <button className="back-btn" onClick={onClose}
+            style={{background:'rgba(0,0,0,0.4)',color:'white',borderRadius:12,width:40,height:40,display:'flex',alignItems:'center',justifyContent:'center',backdropFilter:'blur(4px)'}}>
+            â
+          </button>
+        </div>
+        <img src={meal.strMealThumb} alt={meal.strMeal} onError={handleImgError}/>
+        <div className="overlay">
+          <h1>{meal.strMeal}</h1>
+          <div className="tags">
+            {meal.strCategory && <span className="tag">{CATEGORY_EMOJI[meal.strCategory] || 'ð½ï¸'} {CATEGORY_ZH[meal.strCategory] || meal.strCategory}</span>}
+            {meal.strArea && <span className="tag">ð {meal.strArea}</span>}
+          </div>
+        </div>
+      </div>
+
+      <div className="detail-section">
+        <div className="nutrition-grid">
+          <div className="nut-card"><div className="nut-val">{nut.calories}</div><div className="nut-label">å¡è·¯é</div></div>
+          <div className="nut-card"><div className="nut-val" style={{color:'var(--blue)'}}>{nut.protein}g</div><div className="nut-label">èç½è³ª</div></div>
+          <div className="nut-card"><div className="nut-val" style={{color:'var(--orange)'}}>{nut.carbs}g</div><div className="nut-label">ç¢³æ°´</div></div>
+          <div className="nut-card"><div className="nut-val" style={{color:'var(--purple)'}}>{nut.fat}g</div><div className="nut-label">èèª</div></div>
+        </div>
+
+        <button
+          onClick={() => !isLogged && onLog(meal, nut)}
+          style={{
+            width:'100%', padding:14, borderRadius:12, border:'none',
+            background: isLogged ? 'var(--border)' : 'var(--accent)',
+            color: isLogged ? 'var(--text-secondary)' : 'white',
+            fontSize:15, fontWeight:700, cursor: isLogged ? 'default' : 'pointer',
+            marginTop:14, transition:'all 0.2s'
+          }}>
+          {isLogged ? 'â å·²è¨éä»æ¥é£²é£' : 'ð è¨ééé¤'}
+        </button>
+      </div>
+
+      <div className="detail-section" style={{paddingTop:0}}>
+        <h2>ð¥ é£æ ({ingredients.length})</h2>
+        <div className="ingredient-list">
+          {ingredients.map((ing, i) => (
+            <div key={i} className="ingredient-item">
+              {ing.measure ? `${ing.measure} ${ing.ingredient}` : ing.ingredient}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {steps.length > 0 && (
+        <div className="detail-section" style={{paddingTop:0}}>
+          <h2>ð¨âð³ åæ³</h2>
+          <div className="step-list">
+            {steps.map((step, i) => (
+              <div key={i} className="step-item">
+                <div className="step-num">{i + 1}</div>
+                <div className="step-text">{step}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {meal.strYoutube && (
+        <div className="detail-section" style={{paddingTop:0}}>
+          <h2>ð¬ æå­¸å½±ç</h2>
+          <a href={meal.strYoutube} target="_blank" rel="noopener noreferrer" className="video-link">
+            <span className="yt-icon">â¶ï¸</span>
+            <span className="yt-text">è§ç YouTube æå­¸å½±ç</span>
+          </a>
+        </div>
+      )}
+
+      {meal.strSource && (
+        <div className="detail-section" style={{paddingTop:0}}>
+          <a href={meal.strSource} target="_blank" rel="noopener noreferrer"
+            style={{color:'var(--accent)',fontSize:14,fontWeight:600,textDecoration:'none'}}>
+            ð æ¥çåå§é£è­ä¾æº
+          </a>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ============ RENDER ============
+ReactDOM.render(<App />, document.getElementById('root'));
+</script>
+</body>
+</html>
